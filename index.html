@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In Between – Card Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Nunito',system-ui,sans-serif;background:#12121e;min-height:100vh;padding:1rem;color:#e0ddf8;}
+
+  .header{background:#1e1d30;border:1.5px solid #2e2c4a;border-radius:20px;padding:.85rem 1.1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;box-shadow:0 4px 24px rgba(0,0,0,.4);flex-wrap:wrap;gap:8px;}
+  h1{font-size:20px;font-weight:900;color:#c8b8ff;}
+  h1 span{color:#ff7eb3;}
+  .btn-reset-all{background:linear-gradient(135deg,#7c3aed,#a855f7);border:none;border-radius:12px;padding:7px 16px;font-size:13px;font-weight:800;color:white;cursor:pointer;font-family:'Nunito',sans-serif;}
+  .btn-reset-all:active{transform:scale(.95);}
+
+  .info-bar{background:#0e1a2e;border:1.5px solid #1e3a5a;border-radius:14px;padding:.65rem 1rem;margin-bottom:.85rem;font-size:12px;font-weight:700;color:#4a8aaa;line-height:1.9;}
+  .info-bar span{color:#60c0ff;}
+
+  /* TABS */
+  .tabs-wrap{background:#1e1d30;border:1.5px solid #2e2c4a;border-radius:20px;padding:.75rem 1rem;margin-bottom:.85rem;}
+  .tabs-lbl{font-size:11px;font-weight:900;color:#6860a0;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem;}
+  .tabs{display:flex;gap:7px;flex-wrap:wrap;}
+  .tab{padding:8px 14px;border-radius:14px;border:1.5px solid #2e2c4a;background:#12121e;color:#7060b0;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;text-align:center;min-width:90px;line-height:1.35;}
+  .tab:hover{border-color:#6050a0;color:#c8b8ff;}
+  .tab.active{background:linear-gradient(135deg,#4c1d95,#7c3aed);border-color:#7c3aed;color:white;box-shadow:0 3px 14px rgba(124,58,237,.4);}
+  .tab .tsub{font-size:10px;font-weight:700;opacity:.8;display:block;}
+
+  /* ROUND TRACKER */
+  .rtrack{background:#1e1d30;border:1.5px solid #2e2c4a;border-radius:20px;padding:.75rem 1rem;margin-bottom:.85rem;}
+  .rtrack-lbl{font-size:11px;font-weight:900;color:#6860a0;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.55rem;}
+  .rdots{display:flex;gap:8px;align-items:center;}
+  .rdot{width:36px;height:36px;border-radius:50%;border:1.5px solid #2e2c4a;background:#12121e;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#4a4070;flex-shrink:0;}
+  .rdot.cur{background:linear-gradient(135deg,#4c1d95,#7c3aed);border-color:#7c3aed;color:white;box-shadow:0 0 0 3px rgba(124,58,237,.25);}
+  .rdot.win{background:#0d2e1a;border-color:#166534;color:#4ade80;}
+  .rdot.lose{background:#2d0a0a;border-color:#991b1b;color:#f87171;}
+  .rdot.tie{background:#0c1a3a;border-color:#1e3a8a;color:#93c5fd;}
+  .rline{flex:1;height:2px;background:#2a2840;border-radius:2px;}
+
+  /* ROUND BOX */
+  .round-box{background:#1e1d30;border:1.5px solid #2e2c4a;border-radius:20px;padding:.9rem 1rem;margin-bottom:.85rem;}
+  .round-lbl{font-size:11px;font-weight:900;color:#6860a0;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.65rem;}
+  .sel-display{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:.65rem;min-height:42px;}
+  .sel-card{background:#1a1408;border:2.5px solid #c08820;border-radius:12px;padding:6px 14px;font-size:20px;font-weight:900;color:#fbbf24;line-height:1;}
+  .sel-sep{color:#4a4070;font-size:20px;font-weight:900;}
+  .sel-hint{font-size:13px;color:#3a3470;font-style:italic;}
+
+  .prob-row{font-size:13px;font-weight:700;color:#9080d0;margin-bottom:.5rem;min-height:18px;}
+  .pbar-wrap{background:#12121e;border-radius:8px;height:14px;overflow:hidden;margin-bottom:.35rem;}
+  .pbar{height:14px;border-radius:8px;transition:width .35s,background .35s;width:0%;}
+  .plabels{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:.75rem;}
+  .pl-w{color:#4ade80;}
+  .pl-t{color:#fbbf24;}
+  .pl-l{color:#f87171;}
+
+  .res-btns{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn-r{border:none;border-radius:12px;padding:9px 20px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:filter .15s,transform .1s;}
+  .btn-r:active{transform:scale(.95);}
+  .btn-r:disabled{opacity:.3;cursor:not-allowed;transform:none;filter:none;}
+  .bwin{background:linear-gradient(135deg,#065f46,#10b981);color:white;box-shadow:0 3px 12px rgba(16,185,129,.3);}
+  .blose{background:linear-gradient(135deg,#7f1d1d,#ef4444);color:white;box-shadow:0 3px 12px rgba(239,68,68,.3);}
+  .btie{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:white;box-shadow:0 3px 12px rgba(59,130,246,.3);}
+  .bclr{background:#12121e;border:1.5px solid #2e2c4a;color:#6050a0;font-family:'Nunito',sans-serif;}
+  .btn-r:hover:not(:disabled){filter:brightness(1.12);}
+
+  /* SCORE */
+  .score-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:.85rem;}
+  .badge{padding:7px 13px;border-radius:12px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:5px;}
+  .b-left{background:#1e1228;color:#c4b5fd;border:1.5px solid #4c1d95;}
+  .b-win{background:#0d2e1a;color:#4ade80;border:1.5px solid #166534;}
+  .b-lose{background:#2d0a0a;color:#f87171;border:1.5px solid #991b1b;}
+  .b-tie{background:#0c1a3a;color:#93c5fd;border:1.5px solid #1e3a8a;}
+
+  /* LOG */
+  .log-wrap{background:#1e1d30;border:1.5px solid #2e2c4a;border-radius:20px;padding:.85rem 1rem;margin-bottom:.85rem;}
+  .log-lbl{font-size:11px;font-weight:900;color:#6860a0;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.65rem;}
+  .log-entry{font-size:12px;font-weight:700;padding:5px 0;border-bottom:1px solid #1a1928;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;}
+  .log-entry:last-child{border-bottom:none;}
+  .log-info{color:#6858a0;}
+  .log-badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:800;white-space:nowrap;}
+  .lb-w{background:#0d2e1a;color:#4ade80;}
+  .lb-l{background:#2d0a0a;color:#f87171;}
+  .lb-t{background:#0c1a3a;color:#93c5fd;}
+  .log-empty{font-size:13px;color:#3a3470;font-style:italic;}
+
+  /* LEGEND */
+  .legend{background:#1a1928;border:1.5px solid #2a2840;border-radius:14px;display:flex;gap:12px;flex-wrap:wrap;margin-bottom:.85rem;padding:.6rem 1rem;font-size:12px;font-weight:700;color:#7870a8;}
+  .leg{display:flex;align-items:center;gap:6px;}
+  .dot{width:13px;height:13px;border-radius:4px;flex-shrink:0;}
+
+  /* PLAYED */
+  .played-sec{background:#1e0a14;border:1.5px solid #7c1034;border-radius:18px;padding:.85rem;margin-bottom:.85rem;}
+  .sec-lbl{font-size:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.6rem;color:#f43f6e;}
+  .played-cards{display:flex;flex-wrap:wrap;gap:5px;min-height:22px;}
+  .played-empty{font-size:12px;font-weight:600;color:#4a2040;font-style:italic;}
+
+  /* DECK */
+  .divider{border:none;border-top:1.5px dashed #2a2840;margin:.85rem 0;}
+  .deck-title{font-size:13px;font-weight:900;color:#9080d0;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.6rem;}
+  .suit-block{margin-bottom:.85rem;}
+  .suit-head{font-size:12px;font-weight:800;color:#6860a0;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;}
+  .cards-wrap{display:flex;flex-wrap:wrap;gap:5px;}
+
+  .card{width:46px;height:64px;border-radius:12px;border:1.5px solid #2e2c4e;background:#1e1d30;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;user-select:none;transition:transform .12s,box-shadow .12s;gap:1px;}
+  .card:hover:not(.used):not(.bsel){transform:translateY(-4px);box-shadow:0 8px 20px rgba(120,80,220,.25);border-color:#6050a0;}
+  .card:active:not(.used){transform:scale(.92);}
+  .card.bsel{background:#1a1408;border:2.5px solid #c08820;box-shadow:0 0 0 3px rgba(192,136,32,.2);}
+  .card.used{opacity:.15;cursor:default;}
+  .card.wcard{background:#0a2016;border-color:#166534;box-shadow:0 0 0 2px rgba(22,101,52,.25);}
+  .card.tcard{background:#1a1408;border-color:#92400e;box-shadow:0 0 0 2px rgba(146,64,14,.2);}
+  .card.lcard{background:#100a18;border-color:#1e1a30;}
+  .rank{font-size:14px;font-weight:900;line-height:1;}
+  .sym{font-size:16px;line-height:1;}
+  .red{color:#ff6080;}
+  .black{color:#a0c8ff;}
+  .xmark{display:none;position:absolute;inset:0;border-radius:11px;overflow:hidden;pointer-events:none;}
+  .used .xmark{display:block;}
+  .xmark::before,.xmark::after{content:'';position:absolute;width:140%;height:2.5px;background:#f43f6e;top:50%;left:-20%;transform-origin:center;}
+  .xmark::before{transform:rotate(28deg);}
+  .xmark::after{transform:rotate(-28deg);}
+
+  /* count badge on card showing how many of 5 copies remain */
+  .ccount{position:absolute;top:3px;right:4px;font-size:9px;font-weight:900;color:#5040a0;line-height:1;}
+
+  .mini-card{width:38px;height:52px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex-shrink:0;background:#280810;border:1.5px solid #d03060;position:relative;}
+  .mini-rank{font-size:11px;font-weight:900;line-height:1;}
+  .mini-sym{font-size:13px;line-height:1;}
+  .mini-x{position:absolute;inset:0;border-radius:9px;overflow:hidden;pointer-events:none;}
+  .mini-x::before,.mini-x::after{content:'';position:absolute;width:140%;height:2px;background:#f43f6e;top:50%;left:-20%;transform-origin:center;}
+  .mini-x::before{transform:rotate(28deg);}
+  .mini-x::after{transform:rotate(-28deg);}
+
+  /* RANK GRID */
+  .remain-head{font-size:13px;font-weight:900;color:#9080d0;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+  .rank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-bottom:1rem;}
+  .rank-tile{background:#1a1928;border:1.5px solid #2a2840;border-radius:14px;padding:8px 10px;}
+  .rt-name{font-size:11px;font-weight:700;color:#5850a0;margin-bottom:2px;}
+  .rt-count{font-size:22px;font-weight:900;color:#c8b8ff;line-height:1;}
+  .rt-sub{font-size:11px;font-weight:600;color:#3a3470;}
+  .rt-bar{height:4px;border-radius:3px;background:#2a2840;margin-top:5px;overflow:hidden;}
+  .rt-bar-fill{height:4px;border-radius:3px;background:#534AB7;transition:width .3s;}
+
+  /* PREDICTOR BOT */
+  .bot-wrap{background:#0d1a0e;border:2px solid #1a4a1e;border-radius:20px;padding:.9rem 1rem;margin-bottom:.85rem;}
+  .bot-header{display:flex;align-items:center;gap:8px;margin-bottom:.75rem;}
+  .bot-title{font-size:13px;font-weight:900;color:#4ade80;text-transform:uppercase;letter-spacing:.07em;}
+  .bot-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:blink 1.2s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .bot-verdict{border-radius:16px;padding:1rem;text-align:center;margin-bottom:.75rem;transition:all .3s;}
+  .bv-neutral{background:#1a1928;border:1.5px solid #2a2840;}
+  .bv-win{background:#0a2010;border:1.5px solid #166534;}
+  .bv-lose{background:#200808;border:1.5px solid #7f1d1d;}
+  .bv-tie{background:#1a1408;border:1.5px solid #78540a;}
+  .bv-text{font-size:22px;font-weight:900;margin-bottom:4px;}
+  .bv-neutral .bv-text{color:#4a4070;}
+  .bv-win .bv-text{color:#4ade80;}
+  .bv-lose .bv-text{color:#f87171;}
+  .bv-tie .bv-text{color:#fbbf24;}
+  .bv-sub{font-size:12px;font-weight:700;}
+  .bv-neutral .bv-sub{color:#3a3470;}
+  .bv-win .bv-sub{color:#166534;}
+  .bv-lose .bv-sub{color:#7f1d1d;}
+  .bv-tie .bv-sub{color:#78540a;}
+  .bot-stats{display:flex;flex-direction:column;gap:7px;}
+  .bstat-row{display:flex;align-items:center;gap:8px;}
+  .bstat-lbl{font-size:12px;font-weight:800;min-width:76px;}
+  .bstat-lbl-w{color:#4ade80;}
+  .bstat-lbl-t{color:#fbbf24;}
+  .bstat-lbl-l{color:#f87171;}
+  .bstat-bg{flex:1;height:9px;background:#12121e;border-radius:6px;overflow:hidden;}
+  .bstat-fill{height:9px;border-radius:6px;transition:width .4s;}
+  .bfill-w{background:#10b981;}
+  .bfill-t{background:#f59e0b;}
+  .bfill-l{background:#ef4444;}
+  .bstat-pct{font-size:12px;font-weight:800;min-width:34px;text-align:right;}
+  .bstat-pct-w{color:#4ade80;}
+  .bstat-pct-t{color:#fbbf24;}
+  .bstat-pct-l{color:#f87171;}
+  .bstat-cnt{font-size:11px;color:#4a4070;min-width:54px;text-align:right;}
+  .bot-gap{font-size:12px;color:#4a6040;margin-top:.6rem;line-height:1.7;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🃏 In <span>Between</span> Tracker</h1>
+  <button class="btn-reset-all" onclick="resetAll()">↺ Reset All</button>
+</div>
+
+<div class="info-bar">
+  <b style="color:#c8b8ff;">5 Games</b> &nbsp;|&nbsp; Each game: <span>5 decks × 52 cards = 260 cards</span> &nbsp;|&nbsp; <span>5 rounds</span> per game × 3 cards = 15 cards drawn &nbsp;|&nbsp; Then reshuffled fresh &nbsp;|&nbsp; Tie = 3rd card matches a border rank
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs-lbl">Select Game</div>
+  <div class="tabs" id="gameTabs"></div>
+</div>
+
+<!-- ROUND PROGRESS -->
+<div class="rtrack">
+  <div class="rtrack-lbl">Round Progress — Game <span id="rpGameNum">1</span></div>
+  <div class="rdots" id="rdots"></div>
+</div>
+
+<!-- ROUND BOX -->
+<div class="round-box">
+  <div class="round-lbl">Round <span id="roundNum">1</span> of 5 — tap 2 border cards below, then record result</div>
+  <div class="sel-display" id="selDisplay"><span class="sel-hint">Tap first border card below...</span></div>
+  <div class="prob-row" id="probRow"></div>
+  <div class="pbar-wrap" id="pbarWrap" style="display:none"><div class="pbar" id="pbar"></div></div>
+  <div class="plabels" id="plabels" style="display:none">
+    <span class="pl-w" id="plW"></span>
+    <span class="pl-t" id="plT"></span>
+    <span class="pl-l" id="plL"></span>
+  </div>
+  <div class="res-btns">
+    <button class="btn-r bwin" id="btnWin" onclick="logResult('win')" disabled>✅ Win</button>
+    <button class="btn-r blose" id="btnLose" onclick="logResult('lose')" disabled>❌ Lose</button>
+    <button class="btn-r btie" id="btnTie" onclick="logResult('tie')" disabled>🔵 Tie</button>
+    <button class="btn-r bclr" onclick="clearSel()">✕ Clear</button>
+  </div>
+</div>
+
+<!-- PREDICTOR BOT -->
+<div class="bot-wrap">
+  <div class="bot-header">
+    <div class="bot-dot"></div>
+    <div class="bot-title">🤖 Predictor Bot — Live Advice</div>
+  </div>
+  <div class="bot-verdict bv-neutral" id="botVerdict">
+    <div class="bv-text" id="botText">Waiting...</div>
+    <div class="bv-sub" id="botSub">Tap 2 border cards above to get prediction</div>
+  </div>
+  <div class="bot-stats" id="botStats" style="display:none">
+    <div class="bstat-row">
+      <span class="bstat-lbl bstat-lbl-w">In Between</span>
+      <div class="bstat-bg"><div class="bstat-fill bfill-w" id="bfW" style="width:0%"></div></div>
+      <span class="bstat-pct bstat-pct-w" id="bpW">0%</span>
+      <span class="bstat-cnt" id="bcW"></span>
+    </div>
+    <div class="bstat-row">
+      <span class="bstat-lbl bstat-lbl-t">Pair / Tie</span>
+      <div class="bstat-bg"><div class="bstat-fill bfill-t" id="bfT" style="width:0%"></div></div>
+      <span class="bstat-pct bstat-pct-t" id="bpT">0%</span>
+      <span class="bstat-cnt" id="bcT"></span>
+    </div>
+    <div class="bstat-row">
+      <span class="bstat-lbl bstat-lbl-l">Outside</span>
+      <div class="bstat-bg"><div class="bstat-fill bfill-l" id="bfL" style="width:0%"></div></div>
+      <span class="bstat-pct bstat-pct-l" id="bpL">0%</span>
+      <span class="bstat-cnt" id="bcL"></span>
+    </div>
+    <div class="bot-gap" id="botGap"></div>
+  </div>
+</div>
+
+<!-- SCORE -->
+<div class="score-bar">
+  <span class="badge b-left">🃏 Left: <span id="bLeft">260</span>/260</span>
+  <span class="badge b-win">✅ <span id="bWin">0</span> W</span>
+  <span class="badge b-lose">❌ <span id="bLose">0</span> L</span>
+  <span class="badge b-tie">🔵 <span id="bTie">0</span> T</span>
+</div>
+
+<!-- LOG -->
+<div class="log-wrap">
+  <div class="log-lbl">Round Log — Game <span id="logGameNum">1</span></div>
+  <div id="logList"><div class="log-empty">No rounds yet this game.</div></div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="leg"><div class="dot" style="background:#1e1d30;border:1.5px solid #3e3c5e;"></div>In deck</div>
+  <div class="leg"><div class="dot" style="background:#1a1408;border:2.5px solid #c08820;"></div>Border selected</div>
+  <div class="leg"><div class="dot" style="background:#0a2016;border:1.5px solid #166534;"></div>Would WIN</div>
+  <div class="leg"><div class="dot" style="background:#1a1408;border:1.5px solid #92400e;"></div>Would TIE</div>
+  <div class="leg"><div class="dot" style="opacity:.15;background:#1e1d30;"></div>Used</div>
+</div>
+
+<!-- PLAYED -->
+<div class="played-sec">
+  <div class="sec-lbl">🎴 Played this game &nbsp;<span id="playedLbl" style="color:#a02050;">(0 of 260)</span></div>
+  <div class="played-cards" id="playedDisplay"><span class="played-empty">No cards played yet</span></div>
+</div>
+
+<div class="divider"></div>
+<div class="deck-title">🃏 Deck — Game <span id="deckGameNum">1</span> &nbsp;<span style="color:#4a4070;font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;">(tap to select 2 border cards · number = copies left of 5)</span></div>
+<div id="deckContainer"></div>
+
+<div class="divider"></div>
+<div class="remain-head">📊 Remaining by rank (out of 20 per rank)</div>
+<div class="rank-grid" id="rankGrid"></div>
+
+<script>
+const SUITS=[
+  {name:'Spades',sym:'♠',cls:'black'},
+  {name:'Hearts',sym:'♥',cls:'red'},
+  {name:'Diamonds',sym:'♦',cls:'red'},
+  {name:'Clubs',sym:'♣',cls:'black'},
+];
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const RANK_VAL={A:1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,J:11,Q:12,K:13};
+const RANK_NAMES={A:'Ace',J:'Jack',Q:'Queen',K:'King'};
+const DECKS=5; // 5 copies of each card
+const TOTAL=52*DECKS; // 260
+
+// Build unique card types (13 ranks × 4 suits = 52 types)
+// Each type has DECKS copies tracked as a count
+const CTYPES=[]; // {rank, suit, key}
+for(const s of SUITS) for(const r of RANKS) CTYPES.push({rank:r,suit:s,key:r+s.sym});
+
+function newGame(){
+  // counts[key] = how many copies remain (0–5)
+  const counts={};
+  CTYPES.forEach(c=>counts[c.key]=DECKS);
+  return {counts, log:[], wins:0, losses:0, ties:0, rounds:0};
+}
+
+let games=Array.from({length:5},newGame);
+let cur=0;
+// sel: array of {key, rank, suit} — max 2 border cards selected (deducted from counts temporarily)
+let sel=[];
+
+function g(){return games[cur];}
+
+/* ---- AVAILABLE COUNT (excluding selected border cards) ---- */
+function availCount(key){
+  const inSel=sel.filter(s=>s.key===key).length;
+  return g().counts[key]-inSel;
+}
+function totalAvail(){
+  return CTYPES.reduce((s,c)=>s+availCount(c.key),0);
+}
+
+/* ---- PROBABILITY ---- */
+function calcProb(){
+  if(sel.length<2) return null;
+  const v1=RANK_VAL[sel[0].rank], v2=RANK_VAL[sel[1].rank];
+  const lo=Math.min(v1,v2), hi=Math.max(v1,v2);
+  let wins=0,ties=0,total=0;
+  CTYPES.forEach(c=>{
+    const n=availCount(c.key);
+    const v=RANK_VAL[c.rank];
+    total+=n;
+    if(lo<hi){
+      if(v>lo&&v<hi) wins+=n;
+      else if(v===lo||v===hi) ties+=n;
+    }
+  });
+  const losses=total-wins-ties;
+  const pct=total>0?Math.round(wins/total*100):0;
+  const tiePct=total>0?Math.round(ties/total*100):0;
+  const losePct=100-pct-tiePct;
+  return {lo,hi,wins,ties,losses,total,pct,tiePct,losePct};
+}
+
+/* ---- TABS ---- */
+function buildTabs(){
+  const wrap=document.getElementById('gameTabs');
+  wrap.innerHTML='';
+  for(let i=0;i<5;i++){
+    const gm=games[i];
+    const b=document.createElement('button');
+    b.className='tab'+(i===cur?' active':'');
+    const sub=gm.rounds>0?`${gm.wins}W ${gm.losses}L ${gm.ties}T`:'fresh';
+    b.innerHTML=`Game ${i+1}<span class="tsub">${sub}</span>`;
+    b.onclick=(()=>{const idx=i;return()=>switchGame(idx);})();
+    wrap.appendChild(b);
+  }
+  document.getElementById('logGameNum').textContent=cur+1;
+  document.getElementById('deckGameNum').textContent=cur+1;
+  document.getElementById('rpGameNum').textContent=cur+1;
+}
+
+function switchGame(idx){
+  sel=[];
+  cur=idx;
+  buildTabs();
+  render();
+  updateSelUI();
+  updateBot();
+}
+
+/* ---- ROUND DOTS ---- */
+function renderRoundDots(){
+  const wrap=document.getElementById('rdots');
+  wrap.innerHTML='';
+  const gm=g();
+  for(let i=0;i<5;i++){
+    if(i>0){const l=document.createElement('div');l.className='rline';wrap.appendChild(l);}
+    const d=document.createElement('div');
+    if(i<gm.rounds){
+      const res=gm.log[i].result;
+      d.className='rdot '+(res==='win'?'win':res==='lose'?'lose':'tie');
+      d.textContent=res==='win'?'W':res==='lose'?'L':'T';
+    } else if(i===gm.rounds&&gm.rounds<5){
+      d.className='rdot cur';
+      d.textContent=i+1;
+    } else {
+      d.className='rdot';
+      d.textContent=i+1;
+    }
+    wrap.appendChild(d);
+  }
+  document.getElementById('roundNum').textContent=Math.min(g().rounds+1,5);
+}
+
+/* ---- TAP A CARD ---- */
+function tap(key){
+  const ct=CTYPES.find(c=>c.key===key);
+  // check if already selected
+  const selIdx=sel.findIndex(s=>s.key===key);
+  if(selIdx>=0){
+    // deselect one copy
+    sel.splice(selIdx,1);
+  } else {
+    if(sel.length>=2) return;
+    if(availCount(key)<=0) return;
+    sel.push({key,rank:ct.rank,suit:ct.suit});
+  }
+  refreshAllCards();
+  updateSelUI();
+  updateBot();
+  renderRankGrid();
+  updateBadges();
+}
+
+function cardClass(key){
+  const n=availCount(key);
+  if(n<=0&&sel.filter(s=>s.key===key).length===0) return 'card used';
+  const inSel=sel.filter(s=>s.key===key).length;
+  if(inSel>0) return 'card bsel';
+  if(sel.length===2){
+    const lo=Math.min(RANK_VAL[sel[0].rank],RANK_VAL[sel[1].rank]);
+    const hi=Math.max(RANK_VAL[sel[0].rank],RANK_VAL[sel[1].rank]);
+    const v=RANK_VAL[CTYPES.find(c=>c.key===key).rank];
+    if(lo<hi){
+      if(v>lo&&v<hi) return 'card wcard';
+      if(v===lo||v===hi) return 'card tcard';
+      return 'card lcard';
+    }
+  }
+  return 'card';
+}
+
+function refreshAllCards(){
+  CTYPES.forEach(c=>{
+    const el=document.getElementById('c-'+c.key);
+    if(!el) return;
+    el.className=cardClass(c.key);
+    // update count badge
+    const cc=el.querySelector('.ccount');
+    if(cc) cc.textContent=availCount(c.key)+'/'+DECKS;
+  });
+}
+
+/* ---- SELECTION UI ---- */
+function updateSelUI(){
+  const disp=document.getElementById('selDisplay');
+  const probRow=document.getElementById('probRow');
+  const pbarWrap=document.getElementById('pbarWrap');
+  const pbar=document.getElementById('pbar');
+  const plabels=document.getElementById('plabels');
+  const btnWin=document.getElementById('btnWin');
+  const btnLose=document.getElementById('btnLose');
+  const btnTie=document.getElementById('btnTie');
+
+  if(g().rounds>=5){
+    disp.innerHTML='<span class="sel-hint" style="color:#4ade80;">Game complete! Switch to next game.</span>';
+    probRow.textContent='';pbarWrap.style.display='none';plabels.style.display='none';
+    btnWin.disabled=btnLose.disabled=btnTie.disabled=true;
+    return;
+  }
+
+  if(sel.length===0){
+    disp.innerHTML='<span class="sel-hint">Tap first border card below...</span>';
+    probRow.textContent='';pbarWrap.style.display='none';plabels.style.display='none';
+    btnWin.disabled=btnLose.disabled=btnTie.disabled=true;
+    return;
+  }
+  if(sel.length===1){
+    const c=sel[0];
+    disp.innerHTML=`<span class="sel-card">${c.rank}${c.suit.sym}</span><span class="sel-sep"> ↔ ?</span>`;
+    probRow.textContent='Tap second border card...';pbarWrap.style.display='none';plabels.style.display='none';
+    btnWin.disabled=btnLose.disabled=btnTie.disabled=true;
+    return;
+  }
+  const c1=sel[0], c2=sel[1];
+  disp.innerHTML=`<span class="sel-card">${c1.rank}${c1.suit.sym}</span><span class="sel-sep"> ↔ </span><span class="sel-card">${c2.rank}${c2.suit.sym}</span>`;
+
+  const p=calcProb();
+  if(p.lo===p.hi){
+    probRow.textContent='Same rank — no gap (tie/lose only)';
+    pbarWrap.style.display='none';plabels.style.display='none';
+    btnWin.disabled=true;btnLose.disabled=false;btnTie.disabled=false;
+    return;
+  }
+
+  const gap=p.hi-p.lo-1;
+  probRow.textContent=`Gap: ${gap} rank${gap!==1?'s':''} · ${p.wins} win cards · ${p.ties} tie · ${p.losses} lose (${p.total} remaining)`;
+  pbarWrap.style.display='block';plabels.style.display='flex';
+  pbar.style.width=p.pct+'%';
+  pbar.style.background=p.pct>=50?'#10b981':p.pct>=30?'#f59e0b':'#ef4444';
+  document.getElementById('plW').textContent=`✅ Win ${p.pct}%`;
+  document.getElementById('plT').textContent=`🔵 Tie ${p.tiePct}%`;
+  document.getElementById('plL').textContent=`❌ Lose ${p.losePct}%`;
+  btnWin.disabled=false;btnLose.disabled=false;btnTie.disabled=false;
+}
+
+function clearSel(){
+  sel=[];
+  refreshAllCards();
+  updateSelUI();
+  updateBot();
+  renderRankGrid();
+  updateBadges();
+}
+
+/* ---- LOG RESULT ---- */
+function logResult(result){
+  if(sel.length!==2||g().rounds>=5) return;
+  const p=calcProb();
+  const c1=sel[0], c2=sel[1];
+  // deduct 1 copy of each border card from counts
+  g().counts[c1.key]=Math.max(0,g().counts[c1.key]-1);
+  g().counts[c2.key]=Math.max(0,g().counts[c2.key]-1);
+  g().rounds++;
+  g().log.push({c1:c1.rank+c1.suit.sym, c2:c2.rank+c2.suit.sym, result, pct:p?p.pct:0, round:g().rounds});
+  if(result==='win') g().wins++;
+  else if(result==='lose') g().losses++;
+  else g().ties++;
+  sel=[];
+  render();
+  updateSelUI();
+  updateBot();
+  buildTabs();
+}
+
+/* ---- RENDER ---- */
+function render(){
+  renderDeck();
+  renderPlayedSection();
+  renderRankGrid();
+  updateBadges();
+  renderLog();
+  renderRoundDots();
+}
+
+function renderDeck(){
+  const cont=document.getElementById('deckContainer');
+  cont.innerHTML='';
+  const emojiMap={Spades:'♠️',Hearts:'♥️',Diamonds:'♦️',Clubs:'♣️'};
+  for(const suit of SUITS){
+    const block=document.createElement('div');
+    block.className='suit-block';
+    block.innerHTML=`<div class="suit-head">${emojiMap[suit.name]} ${suit.name}</div><div class="cards-wrap" id="wrap-${suit.name}"></div>`;
+    cont.appendChild(block);
+    const wrap=block.querySelector('.cards-wrap');
+    CTYPES.filter(c=>c.suit.name===suit.name).forEach(ct=>{
+      const el=document.createElement('div');
+      el.className=cardClass(ct.key);
+      el.id='c-'+ct.key;
+      el.innerHTML=`<span class="rank ${ct.suit.cls}">${ct.rank}</span><span class="sym ${ct.suit.cls}">${ct.suit.sym}</span><span class="ccount">${availCount(ct.key)}/${DECKS}</span><div class="xmark"></div>`;
+      el.addEventListener('click',()=>tap(ct.key));
+      wrap.appendChild(el);
+    });
+  }
+}
+
+function renderPlayedSection(){
+  const el=document.getElementById('playedDisplay');
+  // show cards with reduced counts
+  const played=[];
+  CTYPES.forEach(c=>{
+    const used=DECKS-g().counts[c.key];
+    for(let i=0;i<used;i++) played.push(c);
+  });
+  document.getElementById('playedLbl').textContent=`(${played.length} of ${TOTAL})`;
+  el.innerHTML='';
+  if(!played.length){el.innerHTML='<span class="played-empty">No cards played yet</span>';return;}
+  played.forEach(c=>{
+    const m=document.createElement('div');
+    m.className='mini-card';
+    m.innerHTML=`<span class="mini-rank ${c.suit.cls}">${c.rank}</span><span class="mini-sym ${c.suit.cls}">${c.suit.sym}</span><div class="mini-x"></div>`;
+    el.appendChild(m);
+  });
+}
+
+function updateBadges(){
+  const avail=CTYPES.reduce((s,c)=>s+g().counts[c.key],0);
+  document.getElementById('bLeft').textContent=avail;
+  document.getElementById('bWin').textContent=g().wins;
+  document.getElementById('bLose').textContent=g().losses;
+  document.getElementById('bTie').textContent=g().ties;
+}
+
+function renderRankGrid(){
+  const grid=document.getElementById('rankGrid');
+  grid.innerHTML='';
+  for(const rank of RANKS){
+    const cards=CTYPES.filter(c=>c.rank===rank);
+    const avail=cards.reduce((s,c)=>s+availCount(c.key),0);
+    const maxAvail=cards.length*DECKS; // 4 suits × 5 = 20
+    const pct=Math.round(avail/maxAvail*100);
+    const tile=document.createElement('div');
+    tile.className='rank-tile';
+    tile.innerHTML=`<div class="rt-name">${RANK_NAMES[rank]||rank}</div><div class="rt-count">${avail}<span class="rt-sub">/${maxAvail}</span></div><div class="rt-bar"><div class="rt-bar-fill" style="width:${pct}%"></div></div>`;
+    grid.appendChild(tile);
+  }
+}
+
+function renderLog(){
+  const list=document.getElementById('logList');
+  if(!g().log.length){list.innerHTML='<div class="log-empty">No rounds yet this game.</div>';return;}
+  list.innerHTML=g().log.slice().reverse().map(e=>{
+    const badge=e.result==='win'?'<span class="log-badge lb-w">WIN</span>':e.result==='lose'?'<span class="log-badge lb-l">LOSE</span>':'<span class="log-badge lb-t">TIE</span>';
+    return`<div class="log-entry"><span class="log-info">Round ${e.round} &nbsp; ${e.c1} ↔ ${e.c2} &nbsp; <span style="color:#3a3470">${e.pct}% win chance</span></span>${badge}</div>`;
+  }).join('');
+}
+
+/* ---- PREDICTOR BOT ---- */
+function updateBot(){
+  const verd=document.getElementById('botVerdict');
+  const btxt=document.getElementById('botText');
+  const bsub=document.getElementById('botSub');
+  const bstats=document.getElementById('botStats');
+  const bgap=document.getElementById('botGap');
+
+  if(sel.length<2){
+    verd.className='bot-verdict bv-neutral';
+    btxt.textContent='Waiting...';
+    bsub.textContent='Tap 2 border cards above to get prediction';
+    bstats.style.display='none';
+    return;
+  }
+
+  const p=calcProb();
+  if(!p) return;
+
+  bstats.style.display='flex';
+  document.getElementById('bfW').style.width=p.pct+'%';
+  document.getElementById('bfT').style.width=p.tiePct+'%';
+  document.getElementById('bfL').style.width=p.losePct+'%';
+  document.getElementById('bpW').textContent=p.pct+'%';
+  document.getElementById('bpT').textContent=p.tiePct+'%';
+  document.getElementById('bpL').textContent=p.losePct+'%';
+  document.getElementById('bcW').textContent=p.wins+' cards';
+  document.getElementById('bcT').textContent=p.ties+' cards';
+  document.getElementById('bcL').textContent=p.losses+' cards';
+
+  const winRanks=RANKS.filter(r=>{const v=RANK_VAL[r];return v>p.lo&&v<p.hi;});
+  const gap=p.hi-p.lo-1;
+
+  if(p.lo===p.hi){
+    verd.className='bot-verdict bv-tie';
+    btxt.textContent='PAIR — TIE';
+    bsub.textContent='Same rank on both borders. Always a Tie/Push.';
+    bgap.textContent='No gap — cannot win this round.';
+    bstats.style.display='none';
+    return;
+  }
+
+  let cls,txt,sub;
+  if(p.pct>=50){
+    cls='bv-win'; txt='✅ BET IN BETWEEN!';
+    sub=`${p.pct}% chance the 3rd card lands inside. Gap of ${gap} rank${gap!==1?'s':''}.`;
+  } else if(p.pct>=30){
+    cls='bv-lose'; txt='⚠️ RISKY — Lean OUT';
+    sub=`Only ${p.pct}% win chance. ${p.losePct}% chance of going outside.`;
+  } else if(p.pct>0){
+    cls='bv-lose'; txt='❌ OUTSIDE LIKELY';
+    sub=`Very tight gap. Only ${p.pct}% win. ${p.losePct}% chance of outside.`;
+  } else {
+    cls='bv-lose'; txt='❌ NO WIN POSSIBLE';
+    sub='Adjacent ranks — no card can fall between them.';
+  }
+
+  verd.className='bot-verdict '+cls;
+  btxt.textContent=txt;
+  bsub.textContent=sub;
+  bgap.textContent=`Gap: ${gap} rank${gap!==1?'s':''} · Winning ranks: ${winRanks.length>0?winRanks.join(', '):'none'} · ${p.total} cards remain in pool`;
+}
+
+function resetAll(){
+  games=Array.from({length:5},newGame);
+  cur=0;sel=[];
+  buildTabs();render();updateSelUI();updateBot();
+}
+
+buildTabs();render();updateSelUI();updateBot();
+</script>
+</body>
+</html>
